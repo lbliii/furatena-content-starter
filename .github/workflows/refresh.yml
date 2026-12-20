@@ -25,8 +25,8 @@ jobs:
           python-version: "3.14t"
       - name: Validate the content and render the complete reader
         run: |
-          uvx --python 3.14t --from furatena==0.8.2 fura --app-root app check --content-only --warnings-as-errors
-          uvx --python 3.14t --from furatena==0.8.2 fura --app-root app build --full
+          uvx --python 3.14t --from furatena==0.8.4 fura --app-root app check --content-only --warnings-as-errors
+          uvx --python 3.14t --from furatena==0.8.4 fura --app-root app build --full
           test -s app/public/portal/index.html
 
   refresh:
