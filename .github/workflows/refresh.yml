@@ -1,6 +1,7 @@
 name: Refresh Furatena content
 
 on:
+  pull_request:
   push:
     branches: [main]
     paths:
@@ -11,7 +12,26 @@ permissions:
   contents: read
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      PYTHON_GIL: "0"
+    steps:
+      - uses: actions/checkout@v7.0.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v8.2.0
+        with:
+          python-version: "3.14t"
+      - name: Validate the content and render the complete reader
+        run: |
+          uvx --python 3.14t --from furatena==0.8.1 fura --app-root app check --content-only --warnings-as-errors
+          uvx --python 3.14t --from furatena==0.8.1 fura --app-root app build --full
+          test -s app/public/portal/index.html
+
   refresh:
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Request an atomic content refresh
@@ -19,8 +39,14 @@ jobs:
           REFRESH_URL: ${{ secrets.FURATENA_REFRESH_URL }}
           REFRESH_TOKEN: ${{ secrets.FURATENA_REFRESH_TOKEN }}
         run: |
-          test -n "$REFRESH_URL"
-          test -n "$REFRESH_TOKEN"
+          if [ -z "$REFRESH_URL" ] && [ -z "$REFRESH_TOKEN" ] && [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "::notice::Content validated. No refresh destination is configured."
+            exit 0
+          fi
+          if [ -z "$REFRESH_URL" ] || [ -z "$REFRESH_TOKEN" ]; then
+            echo "::error::Configure both FURATENA_REFRESH_URL and FURATENA_REFRESH_TOKEN."
+            exit 1
+          fi
           curl --fail --silent --show-error --request POST \
             --header "Authorization: Bearer $REFRESH_TOKEN" \
             "$REFRESH_URL"
