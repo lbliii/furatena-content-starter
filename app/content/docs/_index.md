@@ -6,4 +6,4 @@ weight: 10
 
 # Documentation
 
-Start with the quickstart, then replace these pages with your product content.
+Start with the [quickstart](/docs/quickstart/), then replace these pages with your product content.

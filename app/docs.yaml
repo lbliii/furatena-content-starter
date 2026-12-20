@@ -1,27 +1,23 @@
-shell: shell.html
-
-views:
-  doc: views/doc.html
-  doc_list: views/doc_list.html
-  page: views/page.html
-  home: views/home.html
-  collection: views/collection.html
-  api_reference: views/api_reference.html
-  portal: views/portal.html
-  default: views/doc.html
+presentation:
+  layout: docs
+  skin: vanilla
 
 site:
   name: Acme Developer Platform
   tagline: Build with Acme
   description: Product guides and API reference for developers.
+  home:
+    cta_primary:
+      label: Quickstart
+      href: /docs/quickstart/
+    cta_secondary:
+      label: Browse docs
+      href: /docs/
 
-theme:
-  use: lagoon
-  id: furatena
-  templates: theme
-  effects:
-    code: flat
-    cards: flat
-    hero: wash
-
-mounts: mounts.yaml
+mounts:
+- id: docs
+  label: Documentation
+  content_root: content
+  default: true
+  extensions: [.md, .mdx, .html]
+  format_map: {.md: patitas-markdown, .mdx: mdx, .html: html}
