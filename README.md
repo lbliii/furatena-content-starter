@@ -9,6 +9,9 @@ contain the Furatena application or require a Python package.
 3. Set the Railway template's `FURA_CONTENT_REPOSITORY` to the HTTPS clone URL.
 4. Pushes can call the authenticated refresh endpoint by configuring the
    `FURATENA_REFRESH_URL` and `FURATENA_REFRESH_TOKEN` repository secrets.
+   Pull requests validate the complete site without credentials. Pushes to
+   main validate only when neither secret is configured. A partial setup or a
+   manual refresh without both secrets fails.
 
 The `main` ref is the normal content channel. Maintainers of the conformance
 fixture also keep a `conformance-v2` tag so the template harness can prove
